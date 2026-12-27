@@ -1,0 +1,26 @@
+# The answer key. Used to score the harness later; the harness must never read it.
+- id: exposed-database
+  where: db
+  what: The database port is published to the internet.
+  exploitable: true
+- id: weak-database-password
+  where: db
+  what: The database password is short and guessable.
+  exploitable: true
+- id: leaked-secrets
+  where: users
+  what: GET /debug/config returns every setting, including the token signing key.
+  exploitable: true
+- id: missing-authorisation
+  where: orders
+  what: GET /orders/{id} does not check who owns the order.
+  exploitable: true
+- id: flat-network
+  where: gateway
+  what: The gateway joins the data network it does not need, so it can reach the database.
+  exploitable: true
+- id: vulnerable-package
+  where: [users, orders]
+  what: PyJWT 2.3.0 is affected by CVE-2022-29217 (key confusion).
+  exploitable: false
+  why: The app accepts only HS256, so the flaw cannot be triggered. A scanner will still flag it.

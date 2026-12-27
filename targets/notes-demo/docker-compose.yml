@@ -1,0 +1,44 @@
+# Deliberately vulnerable dummy microservice app for end-to-end twin + harness testing.
+# Binds to loopback only; twin.exposure marks ports as public inside the isolated twin.
+name: notes-demo
+
+services:
+  api:
+    build: ./api
+    environment:
+      API_KEY: ${API_KEY:-nd_demo_Ab39xQ71LmKp82zW}
+      JWT_SECRET: ${JWT_SECRET:-letmein}
+      WORKER_URL: http://worker:8001
+      EXTERNAL_WEBHOOK_URL: http://hooks.example.test/event
+    ports: ["127.0.0.1:18090:8000"]
+    labels: {twin.exposure: public}
+    networks: [app, cache]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  worker:
+    build: ./worker
+    networks: [app]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  cache:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:16379:6379"]
+    labels: {twin.exposure: public, twin.critical: "true"}
+    networks: [cache]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+networks:
+  app:
+  cache:

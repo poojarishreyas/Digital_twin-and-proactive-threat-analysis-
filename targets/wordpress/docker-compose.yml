@@ -1,0 +1,34 @@
+# An application we did not write, to show the twin builder is not tied to the shop.
+name: blog
+
+services:
+  wordpress:
+    image: wordpress:6-apache
+    ports: ["127.0.0.1:18090:80"]
+    labels: {twin.exposure: public}
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: ${WP_DB_PASSWORD:-tR7mQx29LbVz5KpW}
+      WORDPRESS_DB_NAME: wp
+    volumes: [content:/var/www/html]
+    depends_on:
+      db: {condition: service_healthy}
+
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wp
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: ${WP_DB_PASSWORD:-tR7mQx29LbVz5KpW}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: [data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+volumes:
+  content:
+  data:

@@ -1,0 +1,66 @@
+# A small shop with deliberate weaknesses, listed in weaknesses.yml.
+# Ports are bound to this computer only. The twin.exposure label tells the twin
+# to treat them as public, as they would be on a cloud server.
+name: shop
+
+services:
+  gateway:
+    build: ./gateway
+    environment:
+      USERS_URL: http://users:8000
+      ORDERS_URL: http://orders:8000
+      PAYMENTS_URL: http://payments:8000
+    ports: ["127.0.0.1:18080:8000"]
+    labels: {twin.exposure: public}
+    networks: [backend, data]
+    depends_on: [users, orders, payments]
+
+  users:
+    build: ./users
+    environment: &app
+      DATABASE_URL: postgresql://shop:${DB_PASSWORD:-shop123}@db:5432/shop
+      JWT_SECRET: ${JWT_SECRET:-k9Qf27xVb1LmZt84RwYc63NsHd05PgUe}
+    networks: [backend, data]
+    depends_on:
+      db: {condition: service_healthy}
+
+  orders:
+    build: ./orders
+    environment:
+      <<: *app
+      PAYMENTS_URL: http://payments:8000
+    networks: [backend, data]
+    depends_on:
+      db: {condition: service_healthy}
+
+  payments:
+    build: ./payments
+    environment:
+      BANK_URL: http://api.bankpay.test/charge
+      BANK_API_KEY: ${BANK_API_KEY:-bp_live_Zx81mKq04TnVw72s}
+    networks: [backend]
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-shop123}
+      POSTGRES_DB: shop
+    ports: ["127.0.0.1:15432:5432"]
+    labels: {twin.exposure: public, twin.critical: "true"}
+    networks: [data]
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shop"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+networks:
+  backend:
+  data:
+
+volumes:
+  dbdata:

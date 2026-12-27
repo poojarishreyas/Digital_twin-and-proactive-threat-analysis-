@@ -1,0 +1,18 @@
+# Elemental Harness overlay: add this project's agent presets (`security` and
+# `security-review`). Each preset launches its own twin MCP server, so its tools
+# (mcp__twin__*) exist only in sessions on that preset. Use it with:
+#
+#   pnpm start --patch "<project>/harness-integration/twin-security.cordis.yml"
+#
+# Before starting: build the twin (`twin up targets/shop`), install the project
+# (`pip install -e .` in the project folder) and set TWIN_PROJECT_DIR to the
+# project folder. TWIN_NAME picks the twin (default: shop).
+
+# Add this project's presets folder as a preset root, beside the shipped presets.
+# This replaces the row's whole config, so the shipped default is restated.
+- id: agent-presets
+  config:
+    default: standard
+    roots:
+      - path: !!js "process.getBuiltinModule('node:path').join(process.env.TWIN_PROJECT_DIR?.trim() || process.cwd(), 'harness-integration', 'presets')"
+        trust: user

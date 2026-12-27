@@ -1,0 +1,23 @@
+# A tiny, offline vulnerability database for find_known_vulns.
+# Keyed by Python distribution name; each entry lists affected version ranges.
+# This is a teaching dataset, not a complete feed. Extend it as needed.
+PyJWT:
+  - id: CVE-2022-29217
+    affected: "<2.4.0"
+    summary: Key confusion through non-blocking algorithms; a token may be verified under an unintended algorithm.
+Flask:
+  - id: CVE-2023-30861
+    affected: "<2.3.2"
+    summary: Possible disclosure of a cached response to the wrong user when a proxy caches Set-Cookie.
+Werkzeug:
+  - id: CVE-2024-34069
+    affected: "<3.0.3"
+    summary: Debugger can allow code execution if an attacker reaches the console PIN.
+requests:
+  - id: CVE-2024-35195
+    affected: "<2.32.0"
+    summary: Session verification can be bypassed on the first request after disabling it.
+urllib3:
+  - id: CVE-2023-45803
+    affected: "<1.26.18"
+    summary: Request body not stripped after a 303 redirect for methods other than GET.

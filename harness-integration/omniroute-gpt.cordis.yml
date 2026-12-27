@@ -1,0 +1,35 @@
+# OPTIONAL Elemental Harness overlay: run the agent on a model served through OmniRoute.
+# Checked Dec 2026 against OmniRoute at localhost:20128: the default model answers a
+# tool-calling request and a plain request on /v1/chat/completions.
+#
+# Skip this file if you pick the model in the harness Settings instead.
+#
+# Set before starting the harness:
+#   OMNIROUTE_API_KEY   a key from OmniRoute's API Keys page (read through the credentials
+#                       seam, never stored here)
+#   OMNIROUTE_BASE_URL  OmniRoute's base URL (default: http://localhost:20128/v1)
+#   OMNIROUTE_MODEL     which model to use by default (default: antigravity/gemini-helium-high;
+#                       the -medium and -low tiers are also listed and selectable in the GUI)
+#   OMNIROUTE_API       wire protocol (default: openai-completions)
+#
+# NOTE: OmniRoute's catalog changes. If a model id here stops existing, update this list
+# from `GET /v1/models`. (gemini-4-hydrogen-sonar was replaced by the helium tiers.)
+- id: llm-pi-ai
+  config:
+    providers:
+      omniroute:
+        displayName: OmniRoute
+        api: !!js "process.env.OMNIROUTE_API?.trim() || 'openai-completions'"
+        baseURL: !!js "process.env.OMNIROUTE_BASE_URL?.trim() || 'http://localhost:20128/v1'"
+        apiKeyEnv: OMNIROUTE_API_KEY
+        models:
+          - id: antigravity/gemini-helium-high
+            name: Gemini Helium (high)
+          - id: antigravity/gemini-helium-medium
+            name: Gemini Helium (medium)
+          - id: antigravity/gemini-helium-low
+            name: Gemini Helium (low)
+- id: agent-default-model
+  config:
+    provider: omniroute
+    model: !!js "process.env.OMNIROUTE_MODEL?.trim() || 'antigravity/gemini-helium-high'"
